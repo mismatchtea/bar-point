@@ -19,6 +19,8 @@ Import `backgammon-board` from the package:
 Pass any `XGID`, `OGID`, or `GNUID` string via `id`:
 
 ```typst
+#import "@preview/bar-point:0.2.0": backgammon-board
+
 // eXtreme Gammon ID (XGID) with movement arrows
 #backgammon-board(
   id: "XGID=-a-B--E-B-a-dDB--b-bcb----:1:1:-1:63:0:0:0:3:8",
@@ -43,6 +45,8 @@ Pass any `XGID`, `OGID`, or `GNUID` string via `id`:
 Any decoded field (`checkers`, `bar`, `borne-off`, `pips`, `turn`, `dice`, `cube`, `match`) can be overridden individually:
 
 ```typst
+#import "@preview/bar-point:0.2.0": backgammon-board
+
 #backgammon-board(
   checkers: (
     3, 2, 1, 0, 0, 0,
@@ -81,6 +85,8 @@ Use `font` and `font-colour` to change all board typography at once, or use `adj
 - `bg`, `bar`, `border`, `dark-point`, `light-point`, `light-checker`, `dark-checker`, `cube-bg`, `cube-stroke`, `arrow`: Board surface, checker, cube, and arrow colours.
 
 ```typst
+#import "@preview/bar-point:0.2.0": backgammon-board
+
 #backgammon-board(
   font-colour: rgb("#ffd166"),
   adjust-theme: (
