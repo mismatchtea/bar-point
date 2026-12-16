@@ -1,82 +1,146 @@
-Draw backgammon board positions and display checker movement from a given position within a [Typst](https://typst.app) document.
+# bar-point
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/bar-point-examples.png">
-  <img alt="bar-point board examples" src="/docs/img/bar-point-examples.png">
-</picture>
+Draw backgammon board positions, match metadata, and checker movement arrows in Typst using `XGID`, `OGID`, or `GNUID` strings, with optional one-off overrides.
 
-## usage
-Add the following to the top of the file:
+![bar-point board examples](https://github.com/mismatchtea/bar-point/raw/main/examples/bar-point-examples.png)
 
+## Usage
 
-```typ
-#import "@preview/bar-point:0.1.0": backgammon-board
+Import `backgammon-board` from the package:
+
+```typst
+#import "@preview/bar-point:0.2.0": backgammon-board
+
+#backgammon-board()
 ```
 
-*bar-point* uses the single function `backgammon-board` to render the board and movement arrows
+### Position ID Formats
 
-## basic example
-```typ
-#import "@preview/bar-point:0.1.0": backgammon-board
+Pass any `XGID`, `OGID`, or `GNUID` string via `id`:
 
-// define a board position
-#let opening-layout = (
-  -2,  0,  0,  0,  0,  5,  // points 01 to 06   (light home board)
-   0,  3,  0,  0,  0, -5,  // points 07 to 12
-   5,  0,  0,  0, -3,  0,  // points 13 to 18
-  -5,  0,  0,  0,  0,  2   // points 19 to 24   (dark home board)
+```typst
+// eXtreme Gammon ID (XGID) with movement arrows
+#backgammon-board(
+  id: "XGID=-a-B--E-B-a-dDB--b-bcb----:1:1:-1:63:0:0:0:3:8",
+  moves: ((14, 9), (13, 10)),
 )
 
-// create a new board using the given position
-#backgammon-board(opening-layout)
+// OpenGammon ID (OGID)
+#backgammon-board(
+  id: "ogid=10B1e2C2e2C1e1B0:0:0:1:32:0:0:0:0",
+  theme: "tournament-blue",
+)
+
+// GNU Backgammon ID (GNUID)
+#backgammon-board(
+  id: "GNUID=4HPwATDgc/ABMA:cAkAAAAAAAAA",
+  theme: "woodland-brown",
+)
 ```
 
-## themes
-use the `theme` parameter to change the theme.
-Available themes:
-* `"default-green"`
-* `"tournament-blue"`
-* `"woodland-brown"`
-* `"high-contrast-dark"`
-* `"print-grayscale"`
+### One-Off Overrides
 
-## `backgammon-board()` parameters
+Any decoded field (`checkers`, `bar`, `borne-off`, `pips`, `turn`, `dice`, `cube`, `match`) can be overridden individually:
 
-| Parameter | Type | Default Value | Description |
-| :--- | :--- | :--- | :--- |
-| **`checkers`** | `array` | *(positional)* | A 24-integer layout matrix array mapping checker frequencies. Positive integers represent light checkers, negative integers represent dark checkers |
-| **`turn`** | `string` | `"light"` | Marks the active player turn phase. Accepts either `"light"` or `"dark"` |
-| **`bar`** | `array` | `(0, 0)` | A two-integer array tracking pieces trapped on the central bar column formatted as `(light, dark)` |
-| **`dice`** | `array` | `(1, 1)` | A two-integer array specifying active values displayed on the dice blocks, e.g. `(4, 2)` |
-| **`cube`** | `dictionary` | `(value: 64, owner: none)` | Tracks the doubling cube state using keys `value` (integer) and `owner` (`none`, `"light"`, or `"dark"`) |
-| **`borne-off`** | `array` | `(0, 0)` | A two-integer array capturing pieces that have been borne off completely formatted as `(light, dark)` |
-| **`clockwise`** | `boolean` | `false` | When `false`, points 1–6 sit in the lower-right quadrant; when `true`, points 1–6 move to the lower-left |
-| **`swap-colours`** | `boolean` | `false` | A purely cosmetic override that swaps checker colours without altering numerical data |
-| **`swap-players`** | `boolean` | `false` | When `true`, completely negates the positional matrix values to view the entire match from the opponent's seating perspective with accurate analytics |
-| **`ace-point`** | `string` | `"light"` | Sets whether the 1-point belongs to `"light"` or `"dark"`, automatically positioning scoreboards and bar alignments |
-| **`moves`** | `array` | `()` | A collection of integer coordinate pairs outlining active token trajectories, e.g. `((24, 20), (13, 11))` |
-| **`show-bg`** | `boolean` | `true` | Toggles the solid background arena panel display |
-| **`show-border`** | `boolean` | `true` | Toggles the bounding perimeter framing lines |
-| **`show-pips`** | `boolean` | `true` | Toggles the center column score totals text overlay |
-| **`show-labels`** | `boolean` | `true` | Toggles the 1–24 numerical point indexes around borders |
-| **`show-dice`** | `boolean` | `true` | Toggles the rendering of the active player dice boxes |
-| **`show-cube`** | `boolean` | `true` | Toggles the rendering of the active match doubling cube |
-| **`show-home-markers`** | `boolean` | `true` | Toggles horizontal accent stripes highlighting homeboard sectors |
-| **`show-tray-borders`** | `boolean` | `true` | Toggles framing borders on borne-off side slots |
-| **`theme`** | `string` | `"default-green"` | Selects a predefined design profile from the built-in themes database |
-| **`font`** | `string` | `none` | Applies a custom choice of monospace font asset family, or defaults to your theme's preset choice if `none` |
-| **`adjust-theme`** | `dictionary` | `(:)` | Pipes a map of custom color modifications directly into the rendering pipeline to override style assets |
-| **`rounded`** | `boolean` | `true` | Configures whether panels use smooth soft corners or sharp crisp square edge alignments |
-| **`scale`** | `float` | `1.0` | Applies structural geometric uniform canvas multiplier adjustments |
-| **`label-size`** | `length` | `9pt` | Specifies typographic font bounds for indices and score markers |
-| **`marker-thickness`** | `length` | `2.5pt` | Dictates line weights for home sector bars |
-| **`tray-checker-size`** | `float` | `0.0` | Introduces customizable micro-spacing gaps inside the borne-off tray blocks |
-| **`arrow-mark`** | `string` | `"circle"` | Declares the arrowhead mark shape used for bezier motion paths. Supports standard cetz marks such as `"circle"`, `"arrow"`, `">"`, `"stealth"`, `"\|"`, `"x"`, and `"diamond"` |
+```typst
+#backgammon-board(
+  checkers: (
+    3, 2, 1, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, -2, -2, -1,
+  ),
+  turn: 1,
+  dice: (3, 1),
+  cube: (value: 2, owner: 1),
+  moves: ((3, 0), (1, 0)),
+  theme: "print-grayscale",
+)
+```
 
+## Themes
 
-## dependencies
-*bar-point* makes use of the fantastic [CeTZ](https://typst.app/universe/package/cetz) for rendering the board and moves
+Select a preset with `theme`:
 
-## license
+- `"default-green"`
+- `"tournament-blue"`
+- `"woodland-brown"`
+- `"high-contrast-dark"`
+- `"print-grayscale"`
+- `"royal-plum"`
+- `"crimson-velvet"`
 
-This project is open-source software distributed under the terms of the permissive **MIT License**. See the [LICENSE](./LICENSE)
+### Customizing Colours and Fonts
+
+Use `font` and `font-colour` to change all board typography at once, or use `adjust-theme: (...)` to override individual palette keys:
+
+- `text`: Pip count numbers on the central bar.
+- `point-label-colour`: Outer `1..24` point numbers.
+- `match-score-colour`: Match scores (`3/7`) and `Cr` indicator.
+- `cube-text`: Number inside the doubling cube.
+- `bg`, `bar`, `border`, `dark-point`, `light-point`, `light-checker`, `dark-checker`, `cube-bg`, `cube-stroke`, `arrow`: Board surface, checker, cube, and arrow colours.
+
+```typst
+#backgammon-board(
+  font-colour: rgb("#ffd166"),
+  adjust-theme: (
+    point-label-colour: rgb("#ffffff"),
+  ),
+)
+```
+
+## Parameters
+
+### Position and Game State
+
+- `id` (`string`, default `"XGID=-b----E-C---eE---c-e----B-:0:0:1:32:0:0:0:0:8"`): Position string in `XGID`, `OGID`, or `GNUID` format.
+- `checkers` (`array` or `none`, default `none`): Optional 24-element array overriding point counts (`+` bottom, `-` top).
+- `bar` (`dictionary` or `none`, default `none`): Optional `(bottom: int, top: int)` override for captured bar checkers.
+- `borne-off` (`dictionary` or `none`, default `none`): Optional `(bottom: int, top: int)` override for borne-off trays (auto-calculated from `15 - on-board` otherwise).
+- `pips` (`dictionary` or `none`, default `none`): Optional `(bottom: int, top: int)` override for pip counts (auto-calculated otherwise).
+- `turn` (`integer` or `none`, default `none`): Active side (`1` for bottom, `-1` for top).
+- `dice` (`array` or `none`, default `none`): Two-integer array of rolled dice, e.g. `(6, 3)`.
+- `cube` (`dictionary` or `none`, default `none`): Doubling cube state (`value`, `exp`, `owner`, `offered`, `offered-by`).
+- `match` (`dictionary` or `none`, default `none`): Match state (`score-bottom`, `score-top`, `length`, `crawford`).
+- `moves` (`array`, default `()`): Pairs of `(from, to)` point indices (`25` = bottom bar, `0` = bottom bear-off tray).
+
+### Layout and Appearance
+
+- `clockwise` (`boolean`, default `true`): Places bottom home board (points `1..6`) on the lower right when `true`, or lower left when `false`.
+- `swap-colours` (`boolean`, default `false`): Visually swaps light and dark checker palettes without changing position data.
+- `theme` (`string`, default `"default-green"`): Built-in colour and font preset name.
+- `font` (`string` or `none`, default `none`): Overrides the theme's monospace font family.
+- `font-colour` (`color` or `none`, default `none`): Overrides the theme's text colour across pip counts, point numbers, and match scores.
+- `adjust-theme` (`dictionary`, default `(:)`): Overrides specific theme keys (`text`, `point-label-colour`, `match-score-colour`, `cube-text`, `bg`, `arrow`, etc.).
+- `show-bg` (`boolean`, default `true`): Draws the outer board background panel; outer labels automatically switch to dark line when `false`.
+- `show-border` (`boolean`, default `true`): Draws the outer board border.
+- `show-pips` (`boolean`, default `true`): Displays pip counts on the central bar.
+- `show-labels` (`boolean`, default `true`): Displays point numbers `1..24`.
+- `show-dice` (`boolean`, default `true`): Displays rolled dice.
+- `show-cube` (`boolean`, default `true`): Displays the doubling cube.
+- `show-score` (`boolean`, default `true`): Displays match scores and Crawford (`Cr`) indicator.
+- `show-home-markers` (`boolean`, default `true`): Draws home-board accent stripes.
+- `show-tray-borders` (`boolean`, default `true`): Draws outlines around borne-off checkers.
+- `rounded` (`boolean`, default `true`): Rounds the outer board corners.
+- `scale` (`float`, default `1.0`): Uniform canvas scale factor.
+- `label-size` (`length` or `none`, default `none`): Overrides point number font size.
+- `marker-thickness` (`length`, default `2.5pt`): Stroke weight for home-board accent stripes.
+- `tray-checker-size` (`float`, default `0.0`): Adjusts vertical spacing of borne-off checker slats.
+- `arrow-mark` (`string`, default `"circle"`): CeTZ mark style at arrow tips (`"circle"`, `"stealth"`, `">"`, etc.).
+
+## Changelog (0.1.0 to 0.2.0)
+
+- Added native parsing for `XGID`, `OGID`, and `GNUID` position strings via `id`.
+- Automatic pip count and borne-off tray calculation from board state.
+- Added match score, Crawford indicator, and offered doubling cube rendering.
+- Replaced positional checker input with `id` plus named one-off overrides (`checkers`, `bar`, `dice`, `cube`, `match`).
+- Added `"royal-plum"` and `"crimson-velvet"` themes, a top-level `font-colour` shortcut, and automatic dark label contrast when `show-bg: false`.
+- Changed default orientation to `clockwise: true`.
+
+## Dependencies
+
+Built with [CeTZ](https://github.com/cetz-package/cetz).
+
+## License
+
+MIT License — see `LICENSE` for details.
